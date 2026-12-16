@@ -192,7 +192,7 @@ export async function createCalendarEvent({
     if (id && Number(err.code) === 409) return null;
     throw err;
   });
-  if (!res) return { id, htmlLink: null };
+  if (!res) return { id, htmlLink: null, alreadyExisted: true };
 
-  return { id: res.data.id, htmlLink: res.data.htmlLink };
+  return { id: res.data.id, htmlLink: res.data.htmlLink, alreadyExisted: false };
 }

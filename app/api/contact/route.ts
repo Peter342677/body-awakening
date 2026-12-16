@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { sendToOwner } from "@/lib/email";
 
 const schema = z.object({
   name: z.string().min(1),
@@ -15,30 +16,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid message" }, { status: 400 });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
+  const { name, email, subject, message } = parsed.data;
+  const result = await sendToOwner({
+    replyTo: email,
+    subject: `[Contact] ${subject}`,
+    text: `From: ${name} <${email}>\n\n${message}`,
+  });
 
-  if (apiKey && to) {
-    try {
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: "Body Awakening <onboarding@resend.dev>",
-          to,
-          reply_to: parsed.data.email,
-          subject: `[Contact] ${parsed.data.subject}`,
-          text: `From: ${parsed.data.name} <${parsed.data.email}>\n\n${parsed.data.message}`,
-        }),
-      });
-    } catch {
-      // Fail soft: the message is still acknowledged to the sender.
-    }
-  } else {
+  if (result === "not-configured") {
     console.log("Contact form submission (RESEND_API_KEY not set):", parsed.data);
+  } else if (result === "failed") {
+    // Tell the visitor, so they don't walk away thinking Jason has their message.
+    return NextResponse.json({ error: "Message could not be sent" }, { status: 502 });
   }
 
   return NextResponse.json({ ok: true });

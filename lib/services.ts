@@ -16,6 +16,7 @@ export const SERVICES: Service[] = [
     durations: [
       { minutes: 60, label: "60 min", price: 125 },
       { minutes: 90, label: "90 min", price: 165 },
+      { minutes: 120, label: "120 min", price: 195 },
     ],
     description:
       "Reiki and massage woven into one session: hands-on bodywork to release the muscle, energy work to settle the nervous system beneath it.",

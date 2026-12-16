@@ -31,7 +31,7 @@ export const JOURNAL_POSTS: JournalPost[] = [
       "Body Reset suits people who feel run down by stress, who sleep poorly, who carry tension in the neck, shoulders, and jaw, or who simply want a more complete kind of rest than a standard massage offers. It is also a gentle starting point if you are curious about energy work but want the grounding of hands-on bodywork alongside it.",
       "If you are pregnant, managing a medical condition, or recovering from an injury, mention it when you book so the session can be shaped safely. Bodywork and Reiki support relaxation and wellbeing. They are not a substitute for medical care.",
       "## Session lengths and booking",
-      "Body Reset is offered as a 60 minute session at $125 or a 90 minute session at $165. The longer session gives the work more room to settle, and is a good choice if this is your first time or you carry a lot of tension. Jason is a licensed massage therapist (License # MAT-17591) and a Reiki Master.",
+      "Body Reset is offered as a 60 minute session at $125, a 90 minute session at $165, or a 120 minute session at $195. A longer session gives the work more room to settle, and is a good choice if this is your first time or you carry a lot of tension. Jason is a licensed massage therapist (License # MAT-17591) and a Reiki Master.",
       "You can read more about the full range of bodywork on the Massage Therapy page, or book a Body Reset directly from the booking page and choose a time that suits you.",
     ],
   },

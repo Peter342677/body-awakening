@@ -41,6 +41,7 @@ export async function POST(req: Request) {
           clientPhone: meta.phone,
           notes: meta.notes,
           paymentNote: meta.paymentNote,
+          bookingKey: session.id,
         });
       } catch (err) {
         console.error("Failed to create calendar event for paid booking:", err);

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import availability from "@/content/availability.json";
 
 export type DaySlots = { date: string; label: string; slots: string[] };
@@ -138,6 +139,7 @@ export async function createCalendarEvent({
   clientPhone,
   notes,
   paymentNote,
+  bookingKey,
 }: {
   serviceName: string;
   durationMinutes: number;
@@ -148,8 +150,14 @@ export async function createCalendarEvent({
   clientPhone?: string;
   notes?: string;
   paymentNote?: string;
+  /** Stable key for the booking (e.g. the Checkout Session id), so a redelivered webhook can't add it twice. */
+  bookingKey?: string;
 }) {
   if (!calendarEnabled) return null;
+
+  const id = bookingKey
+    ? createHash("sha256").update(bookingKey).digest("hex")
+    : undefined;
 
   const start = to24Hour(time);
   const end = addMinutes(start.hh, start.mm, durationMinutes);
@@ -157,12 +165,13 @@ export async function createCalendarEvent({
   const endDateTime = `${date}T${pad(end.hh)}:${pad(end.mm)}:00`;
 
   const calendar = await getCalendarClient();
-  const res = await calendar.events.insert({
+  const insert = calendar.events.insert({
     calendarId: process.env.GOOGLE_CALENDAR_ID as string,
     // A bare service account (no Google Workspace domain-wide delegation) cannot invite
     // attendees or send updates on a personal Gmail calendar — inserting a plain event
     // still works, and client details are captured in the description below instead.
     requestBody: {
+      id,
       summary: `${serviceName} with ${clientName}`,
       description: [
         `Client: ${clientName}`,
@@ -177,6 +186,13 @@ export async function createCalendarEvent({
       end: { dateTime: endDateTime, timeZone: TIMEZONE },
     },
   });
+
+  const res = await insert.catch((err: { code?: number | string }) => {
+    // 409: an event with this id already exists, so this booking is already on the calendar.
+    if (id && Number(err.code) === 409) return null;
+    throw err;
+  });
+  if (!res) return { id, htmlLink: null };
 
   return { id: res.data.id, htmlLink: res.data.htmlLink };
 }
